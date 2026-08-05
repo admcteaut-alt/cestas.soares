@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cestas Básicas Soares</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Yellowtail&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: #d8f1f4;
+            background-image: radial-gradient(#9dd9e2 2px, transparent 2px);
+            background-size: 20px 20px;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        .title-soares { 
+            font-family: 'Yellowtail', cursive; 
+            color: #ffcc00; 
+            text-shadow: 4px 4px 0px #0a3d62, 5px 5px 8px rgba(0,0,0,0.4); 
+            font-size: 5rem;
+            line-height: 0.7;
+        }
+        .header-title { font-weight: 900; color: #0a3d62; text-shadow: 2px 2px 0px rgba(255,255,255,0.6); letter-spacing: -1px; }
+        .subtitle-pill { background-color: #0a3d62; color: #6dd5ed; }
+        
+        .cb-logo-img {
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            border: 5px solid #ffcc00;
+            object-fit: cover;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4), inset 0 6px 15px rgba(255,255,255,0.2);
+            background-color: #fff;
+        }
+
+        .card-combo {
+            background: #ffffff;
+            border-radius: 32px;
+            position: relative;
+            margin-top: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+            padding: 45px 30px 60px 30px;
+            border-width: 5px;
+        }
+        .card-header {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 40px;
+            border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: white;
+            white-space: nowrap;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .theme-familia { border-color: #00bcd4; }
+        .theme-familia .card-header { background: linear-gradient(to right, #0083b0, #00bcd4); }
+        .theme-familia .check-icon { color: #00bcd4; }
+        .theme-familia .btn-price { background: linear-gradient(to right, #0083b0, #00bcd4); }
+
+        .theme-padrao { border-color: #0a3d62; }
+        .theme-padrao .card-header { background: linear-gradient(to right, #0f2027, #0a3d62); }
+        .theme-padrao .check-icon { color: #0a3d62; }
+        .theme-padrao .btn-price { background: linear-gradient(to right, #0f2027, #0a3d62); }
+
+        .theme-economica { border-color: #009473; }
+        .theme-economica .card-header { background: linear-gradient(to right, #00604a, #009473); }
+        .theme-economica .check-icon { color: #009473; }
+        .theme-economica .btn-price { background: linear-gradient(to right, #00604a, #009473); }
+
+        .combo-list { list-style: none; padding: 0; margin: 0; }
+        .combo-list li {
+            display: flex; align-items: center; font-size: 0.95rem; font-weight: 700; color: #334155; padding: 8px 0; border-bottom: 1px dashed #e2e8f0;
+        }
+        .combo-list li:last-child { border-bottom: none; }
+        
+        .check-icon {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 20px; height: 20px; background: white; border-radius: 50%;
+            margin-right: 12px; font-size: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); flex-shrink: 0;
+        }
+
+        .btn-price {
+            position: absolute; bottom: -25px; right: 30px; padding: 12px 30px; border-radius: 50px;
+            color: white; font-weight: 900; font-size: 1.6rem; display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.3); border: 3px solid rgba(255,255,255,0.4); transition: transform 0.2s; cursor: pointer;
+        }
+        .btn-price:hover { transform: scale(1.05); }
+
+        .modal-overlay { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .caixa-leite { background: #ffcc00; border: 4px solid #eab308; border-radius: 24px; }
+        .footer-banner { background: linear-gradient(to right, #d8f1f4, #0a3d62, #d8f1f4); height: 3px; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="pb-16">
+
+    <div class="relative overflow-hidden bg-gradient-to-r from-[#d8f1f4] via-[#b9e5ec] to-[#d8f1f4] pt-10 pb-8 shadow-sm">
+        <svg class="absolute top-0 left-0 w-full" viewBox="0 0 1440 320" style="opacity: 0.4;">
+            <path fill="#00bcd4" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"></path>
+        </svg>
+
+        <div class="max-w-6xl mx-auto px-6 relative z-10 flex flex-col md:flex-row items-center gap-8 justify-center">
+            <img src="https://lh3.googleusercontent.com/d/1YVhGreTXZkNRtMkkDK4zu971od3OFt50=s400" alt="Logo CB Soares" class="cb-logo-img flex-shrink-0" onerror="this.src='https://via.placeholder.com/140/000000/ffcc00?text=CB+SOARES'">
+            
+            <div class="text-center md:text-left flex flex-col items-center md:items-start">
+                <h1 class="header-title text-5xl md:text-6xl uppercase">Cestas Básicas</h1>
+                <h2 class="title-soares mt-[-10px]">Soares</h2>
+                <div class="subtitle-pill mt-6 px-8 py-2 rounded-full text-base font-bold flex items-center gap-2 shadow-lg border border-[#0a3d62]">
+                    🛒 Qualidade que faz a diferença!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-6 mt-12 grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-16">
+        
+        <div class="flex flex-col gap-12">
+            <div class="card-combo theme-familia">
+                <div class="card-header"><span class="text-3xl">📦</span> Cesta Família</div>
+                <ul class="combo-list" id="list-familia"></ul>
+                <button onclick="openCheckout('FAMILIA')" class="btn-price">🛒 R$ 270,00</button>
+            </div>
+            
+            <div class="caixa-leite p-6 relative mt-4 shadow-xl flex items-center gap-5">
+                <div class="text-5xl bg-white p-3 rounded-2xl shadow-inner">🥛</div>
+                <div class="w-full">
+                    <h3 class="font-black text-slate-800 text-xl uppercase">Caixa de Leite</h3>
+                    <p class="text-xs font-bold text-slate-700 mt-1">• 1 Caixa fechada (Parmalat/Italac)</p>
+                    <div class="flex flex-col xl:flex-row items-start xl:items-center gap-3 mt-3">
+                        <div class="text-xs font-black text-slate-800 bg-white px-3 py-2 rounded-lg border border-yellow-200 shadow-sm">
+                            Valor: <span class="text-[#d97706]" id="preco-caixa-leite-exibicao">R$ 66,00</span>
+                        </div>
+                        <button id="btn-add-leite" onclick="toggleLeite()" class="bg-[#d97706] hover:bg-[#b45309] text-white px-4 py-2 rounded-lg font-bold text-xs transition-all shadow-md active:scale-95">
+                            + Adicionar no Pedido
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-16">
+            <div class="card-combo theme-padrao">
+                <div class="card-header"><span class="text-3xl">📦</span> Cesta Padrão</div>
+                <ul class="combo-list" id="list-padrao"></ul>
+                <button onclick="openCheckout('PADRAO')" class="btn-price">🛒 R$ 200,00</button>
+            </div>
+            <div class="card-combo theme-economica">
+                <div class="card-header"><span class="text-3xl">📦</span> Cesta Econômica</div>
+                <ul class="combo-list" id="list-economica"></ul>
+                <button onclick="openCheckout('ECONOMICA')" class="btn-price">🛒 R$ 164,90</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto mt-20 text-center">
+        <div class="footer-banner mb-6"></div>
+        <h3 class="text-[#0a3d62] font-black text-2xl tracking-widest uppercase">ACEITAMOS CARTÕES</h3>
+        <p class="text-base font-bold text-slate-600 mt-2">DÉBITO E CRÉDITO / VR E VA À COMBINAR</p>
+    </div>
+
+    <!-- MODAL DE CHECKOUT -->
+    <div id="checkout-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm modal-overlay" onclick="closeCheckout()"></div>
+        <div class="bg-white rounded-3xl w-full max-w-xl overflow-hidden relative z-10 modal-content shadow-2xl flex flex-col max-h-[95vh]">
+            
+            <div id="modal-header" class="p-6 text-white flex justify-between items-center shadow-md z-10">
+                <div>
+                    <h2 class="font-black text-2xl" id="modal-title">Cesta Selecionada</h2>
+                    <p class="text-sm font-bold opacity-90">Preencha seus dados e adicione extras se desejar.</p>
+                </div>
+                <button onclick="closeCheckout()" class="text-white text-3xl font-bold bg-black/20 w-12 h-12 rounded-full hover:bg-black/40 flex items-center justify-center">&times;</button>
+            </div>
+
+            <div class="flex-grow overflow-y-auto custom-scroll bg-slate-50">
+                <div class="p-5 bg-white border-b border-slate-200">
+                    <p class="text-xs font-black text-slate-500 uppercase mb-3">Dados da Entrega</p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="cust-name" placeholder="Seu Nome Completo" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 font-bold focus:border-[#0a3d62] outline-none">
+                        <!-- CAMPO DE TELEFONE COM MÁSCARA AUTOMÁTICA -->
+                        <input type="tel" id="cust-phone" maxlength="15" placeholder="WhatsApp (DDD) 9XXXX-XXXX" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 font-bold focus:border-[#0a3d62] outline-none">
+                    </div>
+                </div>
+
+                <div class="p-5 border-b border-slate-200 relative">
+                    <div class="flex justify-between items-center mb-2">
+                        <p class="text-xs font-black text-[#0a3d62] uppercase">Valor Base da Cesta</p>
+                        <p class="text-lg font-black text-[#0a3d62]" id="base-price-display">R$ 0,00</p>
+                    </div>
+                    <div class="bg-slate-100 rounded-lg p-3 max-h-24 overflow-y-auto custom-scroll border border-slate-200 text-xs font-semibold text-slate-600 space-y-1" id="base-items-list">
+                    </div>
+
+                    <div id="aviso-leite-modal" class="hidden mt-3 bg-yellow-100 border border-yellow-300 p-3 rounded-xl justify-between items-center shadow-sm">
+                        <span class="text-xs font-black text-yellow-800">🥛 Caixa de Leite (Fechada)<br><span class="text-[10px] text-yellow-600 font-bold" id="preco-caixa-leite-modal">R$ 66,00</span></span>
+                        <button onclick="toggleLeite(); updateTotal();" class="text-xs bg-white text-red-500 border border-red-200 px-3 py-1.5 rounded-lg font-bold hover:bg-red-50 shadow-sm transition-all">Remover</button>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-sky-50/50">
+                    <div class="flex justify-between items-end mb-4">
+                        <div>
+                            <h3 class="text-sm font-black text-[#0083b0] uppercase">Adicionar Extras de Mercado</h3>
+                            <p class="text-[10px] font-bold text-slate-500 mt-1">O valor será somado automaticamente ao total da sua cesta.</p>
+                        </div>
+                    </div>
+                    <div id="extras-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="p-5 bg-white border-t border-slate-200 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] z-10">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <span class="text-slate-500 font-black uppercase text-sm">Total do Pedido:</span>
+                    <span class="text-3xl font-black text-[#0a3d62]" id="final-total">R$ 0,00</span>
+                </div>
+                <button id="btn-finalizar" onclick="generatePDF()" class="w-full bg-gradient-to-r from-[#0a3d62] to-[#0083b0] text-white py-4 rounded-xl font-black text-xl hover:scale-[1.02] transition shadow-lg flex justify-center items-center gap-2">
+                    ✅ Finalizar Pedido no WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbxJ2HFXJ-KeeT37TF6HgpVy8c49R6BNtrx2T4dZyyBxlTMK7y02OsCVatZ16CiPksCY/exec";
+        const PRECO_CAIXA_LEITE = 66.00;
+
+        // MÁSCARA AUTOMÁTICA PARA O WHATSAPP
+        document.getElementById('cust-phone').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            if (value.length > 7) {
+                e.target.value = `(${value.slice(0, 2)}) ${value.slice(2, 7)}-${value.slice(7)}`;
+            } else if (value.length > 2) {
+                e.target.value = `(${value.slice(0, 2)}) ${value.slice(2)}`;
+            } else if (value.length > 0) {
+                e.target.value = `(${value}`;
+            } else {
+                e.target.value = '';
+            }
+        });
+
+        const combosData = {
+            'FAMILIA': {
+                name: 'Cesta Família', price: 270.00, color: 'linear-gradient(to right, #0083b0, #00bcd4)', icon: '📦',
+                items: [
+                    { name: 'Arroz 5kg (prato fino)', base: 2 }, { name: 'Óleo (soya/liza)', base: 4 }, { name: 'Feijão (kikaldo/camil)', base: 4 },
+                    { name: 'Farinha de trigo', base: 1 }, { name: 'Vinagre', base: 1 }, { name: 'Sal', base: 1 },
+                    { name: 'Café pilão 500g', base: 1 }, { name: 'Açúcar', base: 4 },
+                    { name: 'Macarrão espaguete', base: 1 }, { name: 'Macarrão parafuso', base: 1 }, { name: 'Macarrão penne', base: 1 },
+                    { name: 'Fubá', base: 1 }, { name: 'Flocão', base: 1 }, { name: 'Molho de tomate', base: 3 },
+                    { name: 'Achocolatado', base: 1 }, { name: 'Gelatina em pó', base: 2 }, { name: 'Bolacha recheada', base: 1 },
+                    { name: 'Bolacha maizena', base: 1 }, { name: 'Biscoito cream cracker', base: 1 }, { name: 'Lata ervilha', base: 1 },
+                    { name: 'Lata milho', base: 1 }, { name: 'Lata sardinha', base: 2 }, { name: 'Suco em pó', base: 3 }
+                ]
+            },
+            'PADRAO': {
+                name: 'Cesta Padrão', price: 200.00, color: 'linear-gradient(to right, #0f2027, #0a3d62)', icon: '📦',
+                items: [
+                    { name: 'Arroz 5kg (prato fino)', base: 2 }, { name: 'Óleo (soya/liza)', base: 2 }, { name: 'Feijão (kikaldo/camil)', base: 3 },
+                    { name: 'Açúcar', base: 2 }, { name: 'Vinagre', base: 1 }, { name: 'Sal', base: 1 },
+                    { name: 'Café pilão 500g', base: 1 }, { name: 'Floco de milho ou Fubá', base: 1 }, { name: 'Farinha de trigo', base: 1 },
+                    { name: 'Macarrão espaguete', base: 1 }, { name: 'Macarrão penne', base: 1 }, { name: 'Macarrão parafuso', base: 1 },
+                    { name: 'Molho tomate', base: 3 }, { name: 'Bolacha recheada', base: 2 }
+                ]
+            },
+            'ECONOMICA': {
+                name: 'Cesta Econômica', price: 164.90, color: 'linear-gradient(to right, #00604a, #009473)', icon: '📦',
+                items: [
+                    { name: 'Arroz (camil)', base: 2 }, { name: 'Feijão (camil)', base: 2 }, { name: 'Sal', base: 1 },
+                    { name: 'Floco de milho', base: 1 }, { name: 'Açúcar', base: 2 }, { name: 'Café brasileiro 500g', base: 1 },
+                    { name: 'Macarrão penne', base: 1 }, { name: 'Macarrão parafuso', base: 1 }, { name: 'Molho tomate', base: 2 },
+                    { name: 'Óleo', base: 2 }, { name: 'Bolacha recheada', base: 1 }, { name: 'Vinagre', base: 1 }
+                ]
+            }
+        };
+
+        const extrasList = [
+            { id: 1, name: 'Arroz 5kg (Prato Fino/Camil)', price: 28.50 },
+            { id: 2, name: 'Feijão 1kg (Kikaldo/Camil)', price: 8.90 },
+            { id: 3, name: 'Óleo de Soja 900ml', price: 6.50 },
+            { id: 4, name: 'Açúcar Refinado 1kg', price: 4.50 },
+            { id: 5, name: 'Café Pilão 500g', price: 16.90 },
+            { id: 6, name: 'Macarrão (Espaguete/Penne/Parafuso)', price: 4.20 },
+            { id: 7, name: 'Farinha de Trigo 1kg', price: 5.50 },
+            { id: 8, name: 'Vinagre 750ml', price: 2.50 },
+            { id: 9, name: 'Sal Refinado 1kg', price: 2.00 },
+            { id: 10, name: 'Fubá ou Flocão 500g', price: 3.50 },
+            { id: 11, name: 'Molho de Tomate 340g', price: 2.20 },
+            { id: 12, name: 'Achocolatado 400g', price: 6.90 },
+            { id: 13, name: 'Gelatina em Pó', price: 1.50 },
+            { id: 14, name: 'Bolacha Recheada', price: 2.80 },
+            { id: 15, name: 'Biscoito (Maizena/Cream Cracker)', price: 4.90 },
+            { id: 16, name: 'Lata (Milho ou Ervilha)', price: 3.80 },
+            { id: 17, name: 'Lata Sardinha', price: 5.50 },
+            { id: 18, name: 'Suco em pó (Tang)', price: 1.20 },
+            { id: 19, name: 'Leite 1L (Unidade - Parmalat/Italac)', price: 5.50 } 
+        ];
+
+        let currentComboId = null;
+        let selectedExtras = {};
+        let querLeite = false;
+
+        function renderFlyerLists() {
+            Object.keys(combosData).forEach(key => {
+                const ul = document.getElementById(`list-${key.toLowerCase()}`);
+                if(ul) {
+                    const items = combosData[key].items;
+                    ul.innerHTML = items.map(item => `
+                        <li><span class="check-icon">✔</span>${item.base > 1 ? item.base + ' ' : ''}${item.name}</li>
+                    `).join('');
+                }
+            });
+            
+            document.getElementById('preco-caixa-leite-exibicao').textContent = `R$ ${PRECO_CAIXA_LEITE.toFixed(2).replace('.',',')}`;
+            document.getElementById('preco-caixa-leite-modal').textContent = `R$ ${PRECO_CAIXA_LEITE.toFixed(2).replace('.',',')}`;
+        }
+        
+        renderFlyerLists();
+        document.addEventListener("DOMContentLoaded", renderFlyerLists);
+
+        function toggleLeite() {
+            querLeite = !querLeite;
+            const btn = document.getElementById('btn-add-leite');
+            
+            if(querLeite) {
+                btn.innerHTML = '✅ Leite Adicionado';
+                btn.classList.replace('bg-[#d97706]', 'bg-green-600');
+                btn.classList.replace('hover:bg-[#b45309]', 'hover:bg-green-700');
+            } else {
+                btn.innerHTML = '+ Adicionar no Pedido';
+                btn.classList.replace('bg-green-600', 'bg-[#d97706]');
+                btn.classList.replace('hover:bg-green-700', 'hover:bg-[#b45309]');
+            }
+            updateLeiteModalVisibility();
+        }
+
+        function updateLeiteModalVisibility() {
+            const aviso = document.getElementById('aviso-leite-modal');
+            if (aviso) {
+                if (querLeite) {
+                    aviso.classList.remove('hidden');
+                    aviso.classList.add('flex');
+                } else {
+                    aviso.classList.remove('flex');
+                    aviso.classList.add('hidden');
+                }
+            }
+        }
+
+        function openCheckout(comboId) {
+            currentComboId = comboId;
+            const combo = combosData[comboId];
+            selectedExtras = {}; 
+            
+            document.getElementById('modal-title').textContent = `${combo.icon} ${combo.name}`;
+            document.getElementById('modal-header').style.background = combo.color;
+            document.getElementById('base-price-display').textContent = `R$ ${combo.price.toFixed(2).replace('.', ',')}`;
+            
+            document.getElementById('base-items-list').innerHTML = combo.items.map(i => 
+                `<div><span class="font-bold text-[#0a3d62]">${i.base}x</span> ${i.name}</div>`
+            ).join('');
+
+            updateLeiteModalVisibility();
+            renderExtrasList();
+            updateTotal();
+            
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckout() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderExtrasList() {
+            const container = document.getElementById('extras-list');
+            container.innerHTML = extrasList.map(extra => {
+                const qty = selectedExtras[extra.id] || 0;
+                const hasItem = qty > 0;
+                const bgClass = hasItem ? 'bg-sky-100 border-sky-300' : 'bg-white border-slate-200';
+                
+                return `
+                <div class="flex items-center justify-between p-3 rounded-xl border shadow-sm transition-colors ${bgClass}">
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-800">${extra.name}</h4>
+                        <p class="text-xs font-semibold text-slate-400 mt-1">Adicionar à cesta</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-50 rounded-lg p-1 border border-slate-200 shadow-inner">
+                        <button onclick="changeExtra(${extra.id}, -1)" class="w-8 h-8 flex items-center justify-center bg-white rounded shadow text-slate-700 font-bold hover:bg-slate-200 transition ${!hasItem ? 'opacity-40 cursor-not-allowed' : ''}" ${!hasItem ? 'disabled' : ''}>-</button>
+                        <span class="w-4 text-center font-black text-slate-800">${qty}</span>
+                        <button onclick="changeExtra(${extra.id}, 1)" class="w-8 h-8 flex items-center justify-center bg-[#0a3d62] rounded shadow text-white font-bold hover:bg-[#00bcd4] transition">+</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function changeExtra(id, delta) {
+            if (!selectedExtras[id]) selectedExtras[id] = 0;
+            selectedExtras[id] += delta;
+            
+            if (selectedExtras[id] <= 0) {
+                delete selectedExtras[id];
+            }
+            
+            renderExtrasList();
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const basePrice = combosData[currentComboId].price;
+            let extrasTotal = 0;
+            
+            Object.keys(selectedExtras).forEach(id => {
+                const product = extrasList.find(p => p.id == id);
+                if(product) {
+                    extrasTotal += product.price * selectedExtras[id];
+                }
+            });
+
+            if(querLeite) {
+                extrasTotal += PRECO_CAIXA_LEITE;
+            }
+
+            const finalTotal = basePrice + extrasTotal;
+            document.getElementById('final-total').textContent = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
+        }
+
+        async function generatePDF() {
+            const nomeCli = document.getElementById('cust-name').value.trim();
+            const foneCli = document.getElementById('cust-phone').value.trim();
+
+            if(!nomeCli || !foneCli) return alert("Por favor, preencha NOME e WHATSAPP.");
+
+            // VALIDAÇÃO RIGOROSA DO WHATSAPP (DDD + 9 na frente)
+            const foneLimpo = foneCli.replace(/\D/g, '');
+            if (foneLimpo.length !== 11 || foneLimpo[2] !== '9') {
+                return alert("⚠️ Número de WhatsApp inválido!\n\nCertifique-se de digitar o DDD seguido do número 9 na frente (Ex: 11 99999-9999).");
+            }
+
+            const btnFinalizar = document.getElementById('btn-finalizar');
+            btnFinalizar.disabled = true;
+            btnFinalizar.innerHTML = "⏳ Processando...";
+
+            const combo = combosData[currentComboId];
+            const idPedido = Math.floor(1000 + Math.random() * 9000);
+            
+            let extrasTotal = 0;
+            const extraKeys = Object.keys(selectedExtras);
+            const extrasArray = [];
+            
+            extraKeys.forEach(id => {
+                const product = extrasList.find(p => p.id == id);
+                const qty = selectedExtras[id];
+                const subtotal = product.price * qty;
+                extrasTotal += subtotal;
+                
+                extrasArray.push({
+                    name: product.name,
+                    qty: qty,
+                    price: product.price
+                });
+            });
+
+            if(querLeite) {
+                extrasTotal += PRECO_CAIXA_LEITE;
+                extrasArray.push({
+                    name: 'Caixa de Leite 12L (Parmalat/Italac)',
+                    qty: 1,
+                    price: PRECO_CAIXA_LEITE
+                });
+            }
+
+            const finalTotal = combo.price + extrasTotal;
+
+            const dadosPedido = {
+                id: idPedido.toString(),
+                cliente: nomeCli,
+                telefone: foneCli,
+                cesta: combo.name,
+                itens: combo.items.map(i => ({ name: i.name, qty: i.base })),
+                extras: extrasArray,
+                total: finalTotal
+            };
+
+            fetch(API_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(dadosPedido)
+            }).catch(e => console.log("Erro ignorado: ", e));
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: [80, 260] }); 
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12);
+            doc.text("CESTAS BÁSICAS SOARES", 40, 10, { align: "center" });
+            
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "normal");
+            doc.text("Recibo de Pedido Online", 40, 15, { align: "center" });
+            doc.text("----------------------------------------------------------", 40, 18, { align: "center" });
+            
+            doc.text(`Pedido: #${idPedido}`, 5, 23);
+            doc.text(`Data: ${new Date().toLocaleDateString()}`, 5, 27);
+            doc.text(`Cliente: ${nomeCli}`, 5, 31);
+            doc.text(`Fone: ${foneCli}`, 5, 35);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text(`CESTA: ${combo.name}`, 5, 40);
+            doc.text("----------------------------------------------------------", 40, 43, { align: "center" });
+            
+            doc.text("ITEM INCLUSO", 5, 48);
+            doc.text("QTD", 70, 48, { align: "right" });
+            doc.setFont("helvetica", "normal");
+
+            let y = 53;
+            combo.items.forEach(item => {
+                if(y > 240) { doc.addPage(); y = 10; } 
+                doc.text(item.name.substring(0, 32), 5, y);
+                doc.text(item.base.toString(), 70, y, { align: "right" });
+                y += 5;
+            });
+
+            if(extrasArray.length > 0) {
+                doc.text("----------------------------------------------------------", 40, y, { align: "center" });
+                y += 5;
+                doc.setFont("helvetica", "bold");
+                doc.text("ITENS EXTRAS ADICIONADOS", 5, y);
+                doc.setFont("helvetica", "normal");
+                y += 6;
+
+                extrasArray.forEach(ex => {
+                    if(y > 240) { doc.addPage(); y = 10; }
+                    doc.text(`+ ${ex.qty}x ${ex.name.substring(0, 40)}`, 5, y);
+                    y += 5;
+                });
+            }
+
+            doc.text("----------------------------------------------------------", 40, y, { align: "center" });
+            y += 6;
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.text(`TOTAL A PAGAR: R$ ${finalTotal.toFixed(2).replace('.', ',')}`, 75, y, { align: "right" });
+
+            doc.setFontSize(7);
+            doc.setFont("helvetica", "italic");
+            doc.text("Obrigado pela preferência!", 40, y + 10, { align: "center" });
+            doc.text("Pagamento na Entrega (Cartões/Dinheiro)", 40, y + 14, { align: "center" });
+
+            doc.save(`Pedido_${nomeCli}_${idPedido}.pdf`);
+            
+            btnFinalizar.disabled = false;
+            btnFinalizar.innerHTML = "✅ Finalizar Pedido no WhatsApp";
+
+            closeCheckout();
+            alert("Pedido gerado e enviado para a loja!");
+        }
+    </script>
+</body>
+</html>
